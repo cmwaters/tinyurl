@@ -52,10 +52,7 @@ func randomCode() (string, error) {
 	return string(b), nil
 }
 
-func main() {
-	s := newStore()
-	mux := http.NewServeMux()
-
+func registerHandlers(mux *http.ServeMux, s *store) {
 	mux.HandleFunc("POST /shorten", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			URL string `json:"url"`
@@ -93,7 +90,12 @@ func main() {
 		}
 		http.Redirect(w, r, target, http.StatusFound)
 	})
+}
 
+func main() {
+	s := newStore()
+	mux := http.NewServeMux()
+	registerHandlers(mux, s)
 	log.Printf("listening on %s", port)
 	log.Fatal(http.ListenAndServe(port, mux))
 }
